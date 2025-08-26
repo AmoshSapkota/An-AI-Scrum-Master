@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15
+    container_name: scrum-master-db
+    environment:
+      POSTGRES_DB: scrum_master
+      POSTGRES_USER: scrum_user
+      POSTGRES_PASSWORD: scrum_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/src/main/resources/db/migration:/docker-entrypoint-initdb.d
+    networks:
+      - scrum-network
+
+  # Spring Boot Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: scrum-master-api
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/scrum_master
+      SPRING_DATASOURCE_USERNAME: scrum_user
+      SPRING_DATASOURCE_PASSWORD: scrum_pass
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      PINECONE_API_KEY: ${PINECONE_API_KEY}
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+    networks:
+      - scrum-network
+
+  # React Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: scrum-master-ui
+    environment:
+      REACT_APP_API_URL: http://localhost:8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - scrum-network
+
+volumes:
+  postgres_data:
+
+networks:
+  scrum-network:
+    driver: bridge

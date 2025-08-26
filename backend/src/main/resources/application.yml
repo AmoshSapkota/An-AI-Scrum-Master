@@ -1,0 +1,64 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: ai-scrum-master
+  
+  # Database Configuration
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:scrum_master}
+    username: ${DB_USER:scrum_user}
+    password: ${DB_PASSWORD:scrum_pass}
+    driver-class-name: org.postgresql.Driver
+  
+  # JPA Configuration
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+  
+  # AI Configuration
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        options:
+          model: gpt-4-turbo-preview
+          temperature: 0.3
+          max-tokens: 2000
+
+# Custom application properties
+app:
+  # Pinecone Vector Database for RAG
+  pinecone:
+    api-key: ${PINECONE_API_KEY:}
+    environment: ${PINECONE_ENVIRONMENT:}
+    index-name: ${PINECONE_INDEX_NAME:scrum-master-knowledge}
+  
+  # Sprint Configuration
+  sprint:
+    default-duration-weeks: 2
+    burndown-chart-enabled: true
+  
+  # AI Features Configuration
+  ai:
+    blocker-detection-enabled: true
+    context-window-days: 30
+    confidence-threshold: 0.75
+
+# Logging Configuration
+logging:
+  level:
+    com.scrummaster: DEBUG
+    org.springframework.ai: INFO
+    org.hibernate.SQL: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
